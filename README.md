@@ -337,3 +337,5 @@ All members must maintain regular individual commits and use pull requests for i
 ## Project Status
 
 The manual 3D simulation, provisional linear regression, forecast service, replay and local MLOps pipeline are available. Team model comparison, RL control and real building deployment remain future work.
+#   E c o M i n d - M a c h i n e - L e a r n i n g - P r o j e c t -  
+ 
