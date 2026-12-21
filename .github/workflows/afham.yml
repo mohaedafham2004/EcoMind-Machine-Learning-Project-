@@ -7,8 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
       - run: pip install -r backend/requirements.txt httpx==0.28.1
@@ -16,7 +16,7 @@ jobs:
       - run: docker build -t ecomind:test .
       - run: |
           docker run -d -p 127.0.0.1:8430:8000 ecomind:test
-          curl --retry 12 --retry-connrefused -fsS http://127.0.0.1:8430/health
+          curl --retry 15 --retry-delay 1 --retry-all-errors -fsS http://127.0.0.1:8430/health
           python tests/end_to_end/live.py
   candidate:
     if: github.event_name == 'workflow_dispatch'
@@ -24,8 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
       - run: pip install -r requirements.txt
