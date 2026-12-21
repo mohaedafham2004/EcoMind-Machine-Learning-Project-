@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoMind | Building forecast replay</title>
+<style>
+body{margin:0;display:flex;flex-direction:column;height:100dvh;font:14px system-ui;background:#20352f;color:white}
+header{padding:12px 3%;display:flex;gap:8px 22px;align-items:center;flex-wrap:wrap}
+output{color:#ffcd63;font-weight:650}small{color:#def0ea}iframe{width:100%;flex:1;border:0}
+</style>
+<header><b>Wesley building · Historical replay</b><output>Connecting…</output>
+<small>Provisional forecast. Classroom controls do not affect the building meter.</small></header>
+<iframe title="Classroom simulation" src="/simulation/"></iframe>
+<script>
+const frame=document.querySelector('iframe'),out=document.querySelector('output');
+let socket, length, last=-1;
+async function connect(){
+ try{
+  length=(await (await fetch('/health')).json()).replay_hours;
+  socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');
+  socket.onopen=()=>{last=-1;sync()};
+  socket.onmessage=e=>{
+   const d=JSON.parse(e.data);
+   out.textContent=d.error||d.target_hour.slice(0,16)+' · '+d.forecast_kwh+' kWh predicted for this hour';
+  };
+  socket.onclose=retry;
+ }catch{retry()}
+}
+function retry(){out.textContent='Reconnecting…';setTimeout(connect,3000)}
+function sync(){
+ const sim=frame.contentWindow;
+ if(socket?.readyState!==1 || typeof sim.elapsedHours!=='function')return;
+ const h=sim.elapsedHours()%length;
+ if(h!==last){last=h;socket.send(JSON.stringify({replay:h}))}
+}
+setInterval(sync,400);connect();
+</script></html>

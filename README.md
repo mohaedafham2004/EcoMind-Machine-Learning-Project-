@@ -1,5 +1,33 @@
 # EcoMind AI
 
+## Run Afham’s provisional forecast
+
+The [technical report and viva notes](docs/individual_contributions/afham.md) cover the data licence, chronological split, evaluation and limitations. Lecturer approval for BDG2 remains unconfirmed.
+
+From the repository root with Docker running, use
+
+```sh
+docker build -t ecomind:afham .
+docker run --rm -p 127.0.0.1:8430:8000 ecomind:afham
+```
+
+Open the [forecast replay](http://127.0.0.1:8430/), [original simulator](http://127.0.0.1:8430/simulation/) or [interactive API documentation](http://127.0.0.1:8430/docs). The replay advances with simulation time. It uses 168 hours of historical whole-building inputs and does not predict the virtual room's load. Opening simulation/index.html directly still works offline.
+
+### Python and training
+
+Use an activated Python 3.13 or 3.14 virtual environment. The service alone needs only `pip install -r backend/requirements.txt` and `python -m uvicorn backend.app.main:app --port 8430`. For training, install DVC separately with `pipx install dvc==3.67.1` so the activated Python environment runs the stages.
+
+```sh
+python -m pip install -r requirements.txt
+python -m scripts.download
+dvc repro
+python -m unittest discover -s tests
+python tests/end_to_end/live.py
+mlflow ui --backend-store-uri sqlite:///.runtime/mlflow.db --host 127.0.0.1
+```
+
+The end-to-end check expects the service on port 8430. Training downloads about 195 MB of source CSVs and keeps them out of Git. DVC stores local outputs and records checksums in dvc.lock. MLflow registers the fitted estimator as EcoMind-Afham-candidate. The serving bundle also applies a nonnegative floor. Use `dvc repro --force` for a fresh run. Candidates stay in .runtime/candidate until reviewed. The GitHub workflow verifies pushes and pull requests. Manual dispatch also rebuilds a candidate for review.
+
 **Predict. Optimize. Learn. Save Energy.**
 
 EcoMind AI is an intelligent building energy consumption prediction and optimization system combining supervised machine learning, reinforcement learning, MLOps and an interactive virtual building simulator.
@@ -308,6 +336,4 @@ All members must maintain regular individual commits and use pull requests for i
 
 ## Project Status
 
-Phase 0 — Project initialization.
-
-No application code, trained models or simulation results have been produced yet.
+The manual 3D simulation, provisional linear regression, forecast service, replay and local MLOps pipeline are available. Team model comparison, RL control and real building deployment remain future work.

@@ -1,0 +1,22 @@
+stages:
+  prepare:
+    cmd: python -m machine_learning.afham_linear_regression.preprocessing.data
+    deps:
+      - datasets/raw/electricity_cleaned.csv
+      - datasets/raw/weather.csv
+      - datasets/raw/metadata.csv
+      - scripts/download.py
+      - machine_learning/common/forecast.py
+      - machine_learning/afham_linear_regression/preprocessing/data.py
+    outs:
+      - datasets/processed/afham.csv
+      - datasets/splits/afham.csv
+  train:
+    cmd: python -m machine_learning.afham_linear_regression.training.train
+    deps:
+      - datasets/processed/afham.csv
+      - machine_learning/afham_linear_regression/training/train.py
+      - machine_learning/common/forecast.py
+      - requirements.txt
+    outs:
+      - .runtime/candidate

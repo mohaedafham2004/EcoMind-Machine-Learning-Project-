@@ -1,0 +1,8 @@
+*
+!backend/
+!simulation/
+!machine_learning/
+!machine_learning/common/
+!artifacts/
+!artifacts/trained_models/
+**/__pycache__

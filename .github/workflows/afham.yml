@@ -1,0 +1,39 @@
+name: Afham forecast
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r backend/requirements.txt httpx==0.28.1
+      - run: python -m unittest discover -s tests
+      - run: docker build -t ecomind:test .
+      - run: |
+          docker run -d -p 127.0.0.1:8430:8000 ecomind:test
+          curl --retry 12 --retry-connrefused -fsS http://127.0.0.1:8430/health
+          python tests/end_to_end/live.py
+  candidate:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt
+      - run: pipx install dvc==3.67.1
+      - run: python -m scripts.download
+      - run: dvc repro --force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-separately
+          path: .runtime/candidate/
+          include-hidden-files: true

@@ -1,0 +1,63 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m machine_learning.afham_linear_regression.preprocessing.data
+    deps:
+    - path: datasets/raw/electricity_cleaned.csv
+      hash: md5
+      md5: 4228f640f6df8d04c41f4db7a483bfcc
+      size: 174977911
+    - path: datasets/raw/metadata.csv
+      hash: md5
+      md5: fa54175eb4715187adeb51140afb8410
+      size: 272024
+    - path: datasets/raw/weather.csv
+      hash: md5
+      md5: 87f72fcb3ea4ec2814cf9d8c77abd576
+      size: 19457782
+    - path: machine_learning/afham_linear_regression/preprocessing/data.py
+      hash: md5
+      md5: 787dc6965355c07ad9e07e16942d5421
+      size: 2015
+    - path: machine_learning/common/forecast.py
+      hash: md5
+      md5: 7d2fd498fdff12cdfe249443bd3173fd
+      size: 1099
+    - path: scripts/download.py
+      hash: md5
+      md5: 294fef4c5ddcd1bba697ab026aa9762f
+      size: 1326
+    outs:
+    - path: datasets/processed/afham.csv
+      hash: md5
+      md5: 304bad813268a3b5b0c5984574ded250
+      size: 2979272
+    - path: datasets/splits/afham.csv
+      hash: md5
+      md5: 1d392508f4ce9b4de9f0401789caccc0
+      size: 450125
+  train:
+    cmd: python -m machine_learning.afham_linear_regression.training.train
+    deps:
+    - path: datasets/processed/afham.csv
+      hash: md5
+      md5: 304bad813268a3b5b0c5984574ded250
+      size: 2979272
+    - path: machine_learning/afham_linear_regression/training/train.py
+      hash: md5
+      md5: 4ea4a66ea25fcd8277f9bd4d2d66df74
+      size: 5050
+    - path: machine_learning/common/forecast.py
+      hash: md5
+      md5: 7d2fd498fdff12cdfe249443bd3173fd
+      size: 1099
+    - path: requirements.txt
+      hash: md5
+      md5: 8abfcd28911171f671e332414693880f
+      size: 124
+    outs:
+    - path: .runtime/candidate
+      hash: md5
+      md5: 004bb690614fc5b7fe3e28b1c363d4f2.dir
+      size: 490231
+      nfiles: 7

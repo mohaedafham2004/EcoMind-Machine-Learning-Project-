@@ -322,6 +322,7 @@ function power(){
  load=[on[0]?clamp((temp-$('target').value)*.75+.25,.045,2.4):0,on[1]?1.08:0,on[2]?.16:0,on[3]?.12:0];
  total=load.reduce((a,b)=>a+b,0)
 }
+window.elapsedHours=()=>Math.floor(t/3600);
 function stamp(sec){return new Date((sec+9*3600)*1000).toISOString().slice(11,19)}
 function update(){
  power();
