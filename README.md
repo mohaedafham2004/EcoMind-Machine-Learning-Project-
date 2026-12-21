@@ -1,6 +1,6 @@
 # EcoMind AI
 
-## Run Afham’s provisional forecast
+## Run provisional forecast
 
 The [technical report and viva notes](docs/individual_contributions/afham.md) cover the data licence, chronological split, evaluation and limitations. Lecturer approval for BDG2 remains unconfirmed.
 
